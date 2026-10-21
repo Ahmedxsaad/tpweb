@@ -1,15 +1,9 @@
-import {
-  Column,
-  CreateDateColumn,
-  DeleteDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { TimestampEntities } from '../../common/entities/timestamp.entity.js';
 import { StatusEnum } from '../enums/status.enum.js';
 
 @Entity('todo')
-export class TodoEntity {
+export class TodoEntity extends TimestampEntities {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -25,13 +19,4 @@ export class TodoEntity {
     default: StatusEnum.PENDING,
   })
   status: StatusEnum;
-
-  @CreateDateColumn({ update: false })
-  createdAt: Date;
-
-  @UpdateDateColumn()
-  updatedAt: Date;
-
-  @DeleteDateColumn()
-  deletedAt: Date | null;
 }
