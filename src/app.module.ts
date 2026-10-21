@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { CommonModule } from './common/common.module.js';
 import { typeOrmConfig } from './config/typeorm.config.js';
 import { InjectionDemoModule } from './injection-demo/injection-demo.module.js';
+import { TodoModule } from './todo/todo.module.js';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { InjectionDemoModule } from './injection-demo/injection-demo.module.js';
     }),
     CommonModule,
     InjectionDemoModule,
+    TodoModule,
   ],
   controllers: [AppController],
   providers: [AppService],
