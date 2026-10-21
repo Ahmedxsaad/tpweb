@@ -1,10 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types';
+import type { App } from 'supertest/types.js';
+import { validate, version } from 'uuid';
 import { AppModule } from './../src/app.module.js';
 
-describe('AppController (e2e)', () => {
+describe('InjectionDemoController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -16,11 +17,14 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  it('/injection-demo (GET) returns a v4 uuid', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/injection-demo')
+      .expect(200);
+
+    const { id } = response.body as { id: string };
+    expect(validate(id)).toBe(true);
+    expect(version(id)).toBe(4);
   });
 
   afterEach(async () => {
