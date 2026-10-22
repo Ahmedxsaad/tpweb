@@ -27,4 +27,8 @@ export class TodoController {
   restoreTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.todoService.restoreTodo(id);
   }
+  @Get('stats')
+  countByStatus(): Promise<Record<StatusEnum, number>> {
+    return this.todoService.countByStatus();
+  }
 }

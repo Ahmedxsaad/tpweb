@@ -37,5 +37,29 @@ export class TodoService {
       );
     }
   }
+
+  async countByStatus(): Promise<Record<StatusEnum, number>> {
+    const rows = await this.todoRepository
+      .createQueryBuilder('todo')
+      .select('todo.status', 'status')
+      .addSelect('COUNT(todo.id)', 'count')
+      .groupBy('todo.status')
+      .getRawMany<{ status: StatusEnum; count: string }>();
+
+    const stats = Object.values(StatusEnum).reduce(
+      (result, status) => {
+        result[status] = 0;
+        return result;
+      },
+      {} as Record<StatusEnum, number>,
+    );
+
+    for (const row of rows) {
+      stats[row.status] = Number(row.count);
+    }
+
+    return stats;
+  }
+  
 }
 
