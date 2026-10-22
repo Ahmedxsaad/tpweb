@@ -17,4 +17,9 @@ export class TodoController {
   deleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.todoService.deleteTodo(id);
   }
+
+    @Delete(':id/soft')
+  softDeleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.todoService.softDeleteTodo(id);
+  }
 }

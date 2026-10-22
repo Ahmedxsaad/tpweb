@@ -11,8 +11,17 @@ export class TodoService {
     @InjectRepository(TodoEntity)
     private readonly todoRepository: Repository<TodoEntity>,
   ) {}
+
    async deleteTodo(id: number): Promise<void> {
     const result = await this.todoRepository.delete(id);
+
+    if (result.affected === 0) {
+      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
+    }
+  }
+
+  async softDeleteTodo(id: number): Promise<void> {
+    const result = await this.todoRepository.softDelete(id);
 
     if (result.affected === 0) {
       throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
