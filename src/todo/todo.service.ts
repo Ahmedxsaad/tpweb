@@ -27,5 +27,15 @@ export class TodoService {
       throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
     }
   }
+
+  async restoreTodo(id: number): Promise<void> {
+    const result = await this.todoRepository.restore(id);
+
+    if (result.affected === 0) {
+      throw new NotFoundException(
+        `Todo avec l'id ${id} introuvable ou non restaurable`,
+      );
+    }
+  }
 }
 

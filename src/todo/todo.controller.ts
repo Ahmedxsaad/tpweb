@@ -22,4 +22,9 @@ export class TodoController {
   softDeleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.todoService.softDeleteTodo(id);
   }
+
+    @Patch(':id/restore')
+  restoreTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.todoService.restoreTodo(id);
+  }
 }
