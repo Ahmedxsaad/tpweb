@@ -18,12 +18,12 @@ export class TodoController {
     return this.todoService.deleteTodo(id);
   }
 
-    @Delete(':id/soft')
+  @Delete(':id/soft')
   softDeleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.todoService.softDeleteTodo(id);
   }
 
-    @Patch(':id/restore')
+  @Patch(':id/restore')
   restoreTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.todoService.restoreTodo(id);
   }
