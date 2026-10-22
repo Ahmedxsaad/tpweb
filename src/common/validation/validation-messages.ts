@@ -1,0 +1,13 @@
+export const VALIDATION_MESSAGES = {
+  required: 'Le champ $property est obligatoire',
+  isString: 'Le champ $property doit être une chaîne de caractères',
+  minLength:
+    'Le champ $property doit contenir au moins $constraint1 caractères',
+  maxLength: 'Le champ $property doit contenir au plus $constraint1 caractères',
+  isEnum:
+    "Le champ $property doit avoir l'une des valeurs suivantes : $constraint2",
+};
+
+// Thrown by hand in services, so class-validator placeholders do not apply here.
+export const notFoundMessage = (id: number) =>
+  `Aucun élément ne correspond à l'id ${id}`;
