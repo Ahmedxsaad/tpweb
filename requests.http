@@ -1,0 +1,46 @@
+@baseUrl = http://localhost:3000
+
+### P3 validation: each request below must answer 400 with the messages from
+### common/validation/validation-messages.ts. They need P4's POST and PATCH routes.
+
+### Empty name
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "", "description": "Acheter du pain et du lait" }
+
+### Name too short (2 characters)
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "ab", "description": "Acheter du pain et du lait" }
+
+### Name too long (11 characters)
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "abcdefghijk", "description": "Acheter du pain et du lait" }
+
+### Description too short
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "Courses", "description": "court" }
+
+### Extra field rejected by forbidNonWhitelisted
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "Courses", "description": "Acheter du pain et du lait", "id": 99 }
+
+### Unknown status
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+
+{ "status": "archived" }
+
+### Null name is rejected, not treated as omitted
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+
+{ "name": null }
