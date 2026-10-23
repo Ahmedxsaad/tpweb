@@ -12,8 +12,12 @@ export class TodoService {
   constructor(
     @InjectRepository(TodoEntity)
     private readonly todoRepository: Repository<TodoEntity>,
-  ) {}
+  ) { }
+  // find all 
+  async findAll(): Promise<TodoEntity[]> {
+    return this.todoRepository.find(); // deledAt is null
 
+  }
   async findOne(id: number): Promise<TodoEntity> {
     const todo = await this.todoRepository.findOneBy({ id });
 

@@ -12,16 +12,20 @@ import { StatusEnum } from './enums/status.enum.js';
 import { TodoService } from './todo.service.js';
 import { AddTodoDto } from './dto/add-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
-
+import { TodoEntity } from './entities/todo.entity.js';
 @Controller('todo')
 export class TodoController {
-  constructor(private readonly todoService: TodoService) {}
+  constructor(private readonly todoService: TodoService) { }
 
   @Get('stats')
   countByStatus(): Promise<Record<StatusEnum, number>> {
     return this.todoService.countByStatus();
   }
+  @Get()
+  findAll(): Promise<TodoEntity[]> {
+    return this.todoService.findAll();
 
+  }
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.todoService.findOne(id);
