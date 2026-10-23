@@ -7,21 +7,29 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { StatusEnum } from './enums/status.enum.js';
 import { TodoService } from './todo.service.js';
 import { AddTodoDto } from './dto/add-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
+import { TodoEntity } from './entities/todo.entity.js';
+import { SearchTodoDto } from './dto/search-todo.dto.js';
+import { PaginatedResult } from '../common/interfaces/paginated-result.interface.js';
 
 @Controller('todo')
 export class TodoController {
-  constructor(private readonly todoService: TodoService) {}
+  constructor(private readonly todoService: TodoService) { }
 
   @Get('stats')
   countByStatus(): Promise<Record<StatusEnum, number>> {
     return this.todoService.countByStatus();
   }
+  @Get()
+  findAll(@Query() query: SearchTodoDto): Promise<PaginatedResult<TodoEntity>> {
+    return this.todoService.findAll(query);
 
+  }
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.todoService.findOne(id);
