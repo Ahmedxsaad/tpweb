@@ -1,12 +1,14 @@
 import {
+  Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
-  Body,
-  Post,
   Patch,
+  Post,
 } from '@nestjs/common';
+import { StatusEnum } from './enums/status.enum.js';
 import { TodoService } from './todo.service.js';
 import { AddTodoDto } from './dto/add-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
@@ -15,7 +17,10 @@ import { UpdateTodoDto } from './dto/update-todo.dto.js';
 export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
-  // P5's GET /todo/stats
+  @Get('stats')
+  countByStatus(): Promise<Record<StatusEnum, number>> {
+    return this.todoService.countByStatus();
+  }
 
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
@@ -38,5 +43,20 @@ export class TodoController {
     @Body() dto: UpdateTodoDto,
   ) {
     return this.todoService.updateTodo(id, dto);
+  }
+
+  @Delete(':id')
+  deleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.todoService.deleteTodo(id);
+  }
+
+  @Delete(':id/soft')
+  softDeleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.todoService.softDeleteTodo(id);
+  }
+
+  @Patch(':id/restore')
+  restoreTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.todoService.restoreTodo(id);
   }
 }
