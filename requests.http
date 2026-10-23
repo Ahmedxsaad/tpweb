@@ -1,0 +1,82 @@
+@baseUrl = http://localhost:3000
+
+### P3 validation: each request below must answer 400 with the messages from
+### common/validation/validation-messages.ts. They need P4's POST and PATCH routes.
+
+### Empty name
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "", "description": "Acheter du pain et du lait" }
+
+### Name too short (2 characters)
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "ab", "description": "Acheter du pain et du lait" }
+
+### Name too long (11 characters)
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "abcdefghijk", "description": "Acheter du pain et du lait" }
+
+### Description too short
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "Courses", "description": "court" }
+
+### Extra field rejected by forbidNonWhitelisted
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "Courses", "description": "Acheter du pain et du lait", "id": 99 }
+
+### Unknown status
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+
+{ "status": "archived" }
+
+### Null name is rejected, not treated as omitted
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+
+{ "name": null }
+
+### P4 create, read one and update. Happy paths for exercises 13, 7 and 8.
+
+### Exercise 7, version 2: repository.create(dto) builds the entity, save() inserts it
+POST {{baseUrl}}/todo
+Content-Type: application/json
+
+{ "name": "Courses", "description": "Acheter du pain et du lait" }
+
+### Exercise 7, version 1: the entity is built by hand with new TodoEntity()
+POST {{baseUrl}}/todo/manual
+Content-Type: application/json
+
+{ "name": "Reviser", "description": "Reviser le cours de NestJS" }
+
+### Exercise 13: an existing todo
+GET {{baseUrl}}/todo/1
+
+### Exercise 13: unknown id, answers 404 with the shared message
+GET {{baseUrl}}/todo/999
+
+### Exercise 13: not a number, ParseIntPipe answers 400 before the service runs
+GET {{baseUrl}}/todo/abc
+
+### Exercise 8: partial update, only the status changes
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+
+{ "status": "in_progress" }
+
+### Exercise 8: run this right after the previous request. Only the name changes and
+### the status set above survives, which is what preload() merging does.
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+
+{ "name": "Marche" }
