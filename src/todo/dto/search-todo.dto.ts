@@ -1,12 +1,14 @@
 import { IsEnum, IsOptional, IsString } from 'class-validator';
 import { VALIDATION_MESSAGES } from '../../common/validation/validation-messages.js';
 import { StatusEnum } from '../enums/status.enum.js';
+import { PaginationDto } from '../../common/dto/pagination.dto.js';
 
 
 
 
 
-export class SearchTodoDto {
+
+export class SearchTodoDto extends PaginationDto {
   @IsOptional()
   @IsString({
     message: VALIDATION_MESSAGES.isString // validation pipie checks automatically

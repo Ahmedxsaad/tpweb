@@ -6,6 +6,9 @@ export const VALIDATION_MESSAGES = {
   maxLength: 'Le champ $property doit contenir au plus $constraint1 caractères',
   isEnum:
     "Le champ $property doit avoir l'une des valeurs suivantes : $constraint2",
+  isInt: 'LeChamp $property doit etre un nombre entier ',
+  min: 'Le champ $property doit être supérieur ou égal à $constraint1',
+  max: 'Le champ $property doit être inférieur ou égal à $constraint1',
 };
 
 // Thrown by hand in services, so class-validator placeholders do not apply here.

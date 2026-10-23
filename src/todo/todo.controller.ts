@@ -15,6 +15,8 @@ import { AddTodoDto } from './dto/add-todo.dto.js';
 import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { TodoEntity } from './entities/todo.entity.js';
 import { SearchTodoDto } from './dto/search-todo.dto.js';
+import { PaginatedResult } from '../common/interfaces/paginated-result.interface.js';
+
 @Controller('todo')
 export class TodoController {
   constructor(private readonly todoService: TodoService) { }
@@ -24,7 +26,7 @@ export class TodoController {
     return this.todoService.countByStatus();
   }
   @Get()
-  findAll(@Query() query: SearchTodoDto): Promise<TodoEntity[]> {
+  findAll(@Query() query: SearchTodoDto): Promise<PaginatedResult<TodoEntity>> {
     return this.todoService.findAll(query);
 
   }
