@@ -80,3 +80,38 @@ PATCH {{baseUrl}}/todo/1
 Content-Type: application/json
 
 { "name": "Marche" }
+
+
+
+
+
+
+### ---------- Search and Pagination ----------------Exercise
+### Exercise 12/14/15: no parameter, first page with the default limit
+GET {{baseUrl}}/todo
+
+### Exercise 14: text only, name OR description contains "pain"
+GET {{baseUrl}}/todo?search=pain
+
+### Exercise 14: status only
+GET {{baseUrl}}/todo?status=pending
+
+### Exercise 14: both criteria
+GET {{baseUrl}}/todo?search=pain&status=pending
+
+### Exercise 15: page 2, two todos per page
+GET {{baseUrl}}/todo?page=2&limit=2
+
+### Exercise 15: page 0, answers 400
+GET {{baseUrl}}/todo?page=0
+
+### Exercise 15: limit above the maximum, answers 400
+GET {{baseUrl}}/todo?limit=500
+
+### Exercise 14: unknown status, answers 400
+GET {{baseUrl}}/todo?status=foo
+
+
+
+
+
