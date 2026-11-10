@@ -1,46 +1,62 @@
 @baseUrl = http://localhost:3000
 
+### E1 tokens: HS256, payload below, signed with the JWT_SECRET of .env.example.
+### Regenerate them on https://jwt.io by pasting that secret if you change it.
+### user1 { "userId": 1 } · user2 { "userId": 2 } · noUserId { "sub": "alice" }
+### wrongSecret is { "userId": 1 } signed with another secret.
+@user1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc5NDM1Mjk4OH0.V1z48R8_20m8eZZjLVq0cJ3rSNpSM5RKreuyPj5YAqQ
+@user2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsImlhdCI6MTc5NDM1Mjk4OH0.mV_JUfVbQx_qhFHOWfspSzJh-VFbeTK2l4BY7jOEkfg
+@noUserId = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhbGljZSIsImlhdCI6MTc5NDM1Mjk4OH0.r7sqIiTKLI6KV7SCBC0-84EB2RYljts5Me7qmOa7YiQ
+@wrongSecret = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsImlhdCI6MTc5NDM1Mjk4OH0.NHlTcigeBXeGu6JrtKAaVjR4zfOKUICGYB0q3TTlIWQ
+
 ### P3 validation: each request below must answer 400 with the messages from
 ### common/validation/validation-messages.ts. They need P4's POST and PATCH routes.
 
 ### Empty name
 POST {{baseUrl}}/todo
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "", "description": "Acheter du pain et du lait" }
 
 ### Name too short (2 characters)
 POST {{baseUrl}}/todo
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "ab", "description": "Acheter du pain et du lait" }
 
 ### Name too long (11 characters)
 POST {{baseUrl}}/todo
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "abcdefghijk", "description": "Acheter du pain et du lait" }
 
 ### Description too short
 POST {{baseUrl}}/todo
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "court" }
 
 ### Extra field rejected by forbidNonWhitelisted
 POST {{baseUrl}}/todo
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "Acheter du pain et du lait", "id": 99 }
 
 ### Unknown status
 PATCH {{baseUrl}}/todo/1
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "status": "archived" }
 
 ### Null name is rejected, not treated as omitted
 PATCH {{baseUrl}}/todo/1
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": null }
@@ -49,34 +65,41 @@ Content-Type: application/json
 
 ### Exercise 7, version 2: repository.create(dto) builds the entity, save() inserts it
 POST {{baseUrl}}/todo
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "Acheter du pain et du lait" }
 
 ### Exercise 7, version 1: the entity is built by hand with new TodoEntity()
 POST {{baseUrl}}/todo/manual
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "Reviser", "description": "Reviser le cours de NestJS" }
 
 ### Exercise 13: an existing todo
 GET {{baseUrl}}/todo/1
+auth-user: {{user1}}
 
 ### Exercise 13: unknown id, answers 404 with the shared message
 GET {{baseUrl}}/todo/999
+auth-user: {{user1}}
 
 ### Exercise 13: not a number, ParseIntPipe answers 400 before the service runs
 GET {{baseUrl}}/todo/abc
+auth-user: {{user1}}
 
 ### Exercise 8: partial update, only the status changes
 PATCH {{baseUrl}}/todo/1
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "status": "in_progress" }
 
 ### Exercise 8: run this right after the previous request. Only the name changes and
-### the status set above survives, which is what preload() merging does.
+### the status set above survives, which is what merge() does.
 PATCH {{baseUrl}}/todo/1
+auth-user: {{user1}}
 Content-Type: application/json
 
 { "name": "Marche" }
@@ -89,29 +112,102 @@ Content-Type: application/json
 ### ---------- Search and Pagination ----------------Exercise
 ### Exercise 12/14/15: no parameter, first page with the default limit
 GET {{baseUrl}}/todo
+auth-user: {{user1}}
 
 ### Exercise 14: text only, name OR description contains "pain"
 GET {{baseUrl}}/todo?search=pain
+auth-user: {{user1}}
 
 ### Exercise 14: status only
 GET {{baseUrl}}/todo?status=pending
+auth-user: {{user1}}
 
 ### Exercise 14: both criteria
 GET {{baseUrl}}/todo?search=pain&status=pending
+auth-user: {{user1}}
 
 ### Exercise 15: page 2, two todos per page
 GET {{baseUrl}}/todo?page=2&limit=2
+auth-user: {{user1}}
 
 ### Exercise 15: page 0, answers 400
 GET {{baseUrl}}/todo?page=0
+auth-user: {{user1}}
 
 ### Exercise 15: limit above the maximum, answers 400
 GET {{baseUrl}}/todo?limit=500
+auth-user: {{user1}}
 
 ### Exercise 14: unknown status, answers 400
 GET {{baseUrl}}/todo?status=foo
+auth-user: {{user1}}
 
+### ---------- E1: authentication middleware and ownership (P1) ----------
 
+### No auth-user header, answers 401
+GET {{baseUrl}}/todo
 
+### Garbage token, verify throws, answers 401
+GET {{baseUrl}}/todo
+auth-user: not.a.jwt
 
+### Well formed token signed with another secret, answers 401
+GET {{baseUrl}}/todo
+auth-user: {{wrongSecret}}
 
+### Valid signature but no userId in the payload, answers 401
+GET {{baseUrl}}/todo
+auth-user: {{noUserId}}
+
+### User 1 creates a todo, the answer carries "userId": 1
+POST {{baseUrl}}/todo
+auth-user: {{user1}}
+Content-Type: application/json
+
+{ "name": "Courses", "description": "Acheter du pain et du lait" }
+
+### User 2 tries to update it, answers 403: known user, wrong owner.
+### Use the id returned by the request above.
+PATCH {{baseUrl}}/todo/3
+auth-user: {{user2}}
+Content-Type: application/json
+
+{ "status": "in_progress" }
+
+### User 1 updates the same todo, answers 200
+PATCH {{baseUrl}}/todo/3
+auth-user: {{user1}}
+Content-Type: application/json
+
+{ "status": "in_progress" }
+
+### Unknown id, answers 404: the todo is loaded before the owner is checked
+PATCH {{baseUrl}}/todo/999
+auth-user: {{user2}}
+Content-Type: application/json
+
+{ "status": "in_progress" }
+
+### User 2 soft-deletes someone else's todo, answers 403
+DELETE {{baseUrl}}/todo/3/soft
+auth-user: {{user2}}
+
+### User 1 soft-deletes their own, answers 200
+DELETE {{baseUrl}}/todo/3/soft
+auth-user: {{user1}}
+
+### User 2 restores it, answers 403 and not 404: restore loads with withDeleted
+PATCH {{baseUrl}}/todo/3/restore
+auth-user: {{user2}}
+
+### User 1 restores their own, answers 200
+PATCH {{baseUrl}}/todo/3/restore
+auth-user: {{user1}}
+
+### User 2 deletes someone else's todo, answers 403
+DELETE {{baseUrl}}/todo/3
+auth-user: {{user2}}
+
+### User 1 deletes their own, answers 200
+DELETE {{baseUrl}}/todo/3
+auth-user: {{user1}}

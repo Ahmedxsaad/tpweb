@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, FindOptionsWhere } from 'typeorm';
 import { notFoundMessage } from '../common/validation/validation-messages.js';
+import { assertOwner } from '../common/utils/assert-owner.js';
 import { TodoEntity } from './entities/todo.entity.js';
 import { StatusEnum } from './enums/status.enum.js';
 import { AddTodoDto } from './dto/add-todo.dto.js';
@@ -42,8 +43,12 @@ export class TodoService {
     };
 
   }
-  async findOne(id: number): Promise<TodoEntity> {
-    const todo = await this.todoRepository.findOneBy({ id });
+  // withDeleted: restore has to see a todo the other routes must ignore.
+  async findOne(id: number, withDeleted = false): Promise<TodoEntity> {
+    const todo = await this.todoRepository.findOne({
+      where: { id },
+      withDeleted,
+    });
 
     if (!todo) {
       throw new NotFoundException(notFoundMessage(id));
@@ -53,55 +58,53 @@ export class TodoService {
   }
 
   // version 1 ----
-  async addTodoManually(dto: AddTodoDto): Promise<TodoEntity> {
+  async addTodoManually(dto: AddTodoDto, userId: number): Promise<TodoEntity> {
     const todo = new TodoEntity();
     todo.name = dto.name;
     todo.description = dto.description;
+    todo.userId = userId;
 
     return this.todoRepository.save(todo);
   }
 
   //version 2
-  async addTodo(dto: AddTodoDto): Promise<TodoEntity> {
-    const todo = this.todoRepository.create(dto);
+  async addTodo(dto: AddTodoDto, userId: number): Promise<TodoEntity> {
+    const todo = this.todoRepository.create({ ...dto, userId });
 
     return this.todoRepository.save(todo);
   }
 
-  async updateTodo(id: number, dto: UpdateTodoDto): Promise<TodoEntity> {
-    const todo = await this.todoRepository.preload({ id, ...dto });
+  async updateTodo(
+    id: number,
+    dto: UpdateTodoDto,
+    userId: number,
+  ): Promise<TodoEntity> {
+    const todo = await this.findOne(id);
+    assertOwner(todo.userId, userId);
 
-    if (!todo) {
-      throw new NotFoundException(notFoundMessage(id));
-    }
-
-    return this.todoRepository.save(todo);
+    // merge is what preload did after its own findOne, without a second query.
+    return this.todoRepository.save(this.todoRepository.merge(todo, dto));
   }
 
-  async deleteTodo(id: number): Promise<void> {
-    const result = await this.todoRepository.delete(id);
+  async deleteTodo(id: number, userId: number): Promise<void> {
+    const todo = await this.findOne(id);
+    assertOwner(todo.userId, userId);
 
-    if (result.affected === 0) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
-    }
+    await this.todoRepository.remove(todo);
   }
 
-  async softDeleteTodo(id: number): Promise<void> {
-    const result = await this.todoRepository.softDelete(id);
+  async softDeleteTodo(id: number, userId: number): Promise<void> {
+    const todo = await this.findOne(id);
+    assertOwner(todo.userId, userId);
 
-    if (result.affected === 0) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
-    }
+    await this.todoRepository.softRemove(todo);
   }
 
-  async restoreTodo(id: number): Promise<void> {
-    const result = await this.todoRepository.restore(id);
+  async restoreTodo(id: number, userId: number): Promise<void> {
+    const todo = await this.findOne(id, true);
+    assertOwner(todo.userId, userId);
 
-    if (result.affected === 0) {
-      throw new NotFoundException(
-        `Todo avec l'id ${id} introuvable ou non restaurable`,
-      );
-    }
+    await this.todoRepository.recover(todo);
   }
 
   async countByStatus(): Promise<Record<StatusEnum, number>> {

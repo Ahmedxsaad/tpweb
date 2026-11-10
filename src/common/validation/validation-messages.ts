@@ -14,3 +14,12 @@ export const VALIDATION_MESSAGES = {
 // Thrown by hand in services, so class-validator placeholders do not apply here.
 export const notFoundMessage = (id: number) =>
   `Aucun élément ne correspond à l'id ${id}`;
+
+// Authentication and ownership, also thrown or sent by hand.
+export const AUTH_MESSAGES = {
+  missingToken:
+    "Accès refusé : le header 'auth-user' doit contenir un token JWT",
+  invalidToken: 'Accès refusé : token invalide ou expiré',
+  missingUserId: "Accès refusé : le token ne contient pas d'userId",
+  notOwner: "Accès refusé : vous n'êtes pas le propriétaire de cette ressource",
+};

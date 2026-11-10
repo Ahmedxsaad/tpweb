@@ -19,4 +19,8 @@ export class TodoEntity extends TimestampEntities {
     default: StatusEnum.PENDING,
   })
   status: StatusEnum;
+
+  // Nullable: the todos created in TP1 have no owner.
+  @Column({ type: 'int', nullable: true })
+  userId: number;
 }
