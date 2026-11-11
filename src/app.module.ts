@@ -7,6 +7,7 @@ import { InjectionDemoModule } from './injection-demo/injection-demo.module.js';
 import { TodoModule } from './todo/todo.module.js';
 import { UserModule } from './user/user.module.js';
 import { CvModule } from './cv/cv.module.js';
+import { SkillModule } from './skill/skill.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { CvModule } from './cv/cv.module.js';
     TodoModule,
     UserModule,
     CvModule,
+    SkillModule,
   ],
 })
 export class AppModule {}
