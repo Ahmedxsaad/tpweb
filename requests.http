@@ -211,3 +211,58 @@ auth-user: {{user2}}
 ### User 1 deletes their own, answers 200
 DELETE {{baseUrl}}/todo/3
 auth-user: {{user1}}
+
+### ---------- E2/E3: CV validation and skills (P3) ----------
+
+### Set skillId from GET /skill and cvId from the successful POST response.
+@skillId = 1
+@cvId = 1
+
+### List available skills after running npm run seed:cvs
+GET {{baseUrl}}/skill
+
+### Create a CV with an existing skill, answers 201
+POST {{baseUrl}}/cv
+Content-Type: application/json
+
+{
+  "name": "Ben Ali", "firstname": "Amira", "age": 25,
+  "cin": "01234567", "job": "Developer", "path": "amira.pdf",
+  "skillIds": [{{skillId}}]
+}
+
+### Unknown skill ID, answers 404
+PATCH {{baseUrl}}/cv/{{cvId}}
+Content-Type: application/json
+
+{ "skillIds": [99999999] }
+
+### Invalid age, answers 400
+PATCH {{baseUrl}}/cv/{{cvId}}
+Content-Type: application/json
+
+{ "age": "abc" }
+
+### Invalid CIN, answers 400
+PATCH {{baseUrl}}/cv/{{cvId}}
+Content-Type: application/json
+
+{ "cin": "123" }
+
+### Extra owner field, answers 400
+PATCH {{baseUrl}}/cv/{{cvId}}
+Content-Type: application/json
+
+{ "userId": 1 }
+
+### Empty update, answers 200 and keeps the existing skills
+PATCH {{baseUrl}}/cv/{{cvId}}
+Content-Type: application/json
+
+{}
+
+### Empty skill list, answers 200 and removes all skill links
+PATCH {{baseUrl}}/cv/{{cvId}}
+Content-Type: application/json
+
+{ "skillIds": [] }

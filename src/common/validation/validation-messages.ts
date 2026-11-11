@@ -9,6 +9,10 @@ export const VALIDATION_MESSAGES = {
   isInt: 'LeChamp $property doit etre un nombre entier ',
   min: 'Le champ $property doit être supérieur ou égal à $constraint1',
   max: 'Le champ $property doit être inférieur ou égal à $constraint1',
+  isEmail: 'Le champ $property doit être une adresse e-mail valide',
+  cin: 'Le champ $property doit contenir exactement 8 chiffres',
+  isArray: 'Le champ $property doit être un tableau',
+  arrayUnique: 'Le champ $property doit contenir des valeurs uniques',
 };
 
 // Thrown by hand in services, so class-validator placeholders do not apply here.
