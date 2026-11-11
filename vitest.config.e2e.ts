@@ -7,6 +7,10 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
-    env: { DB_DATABASE: ':memory:' },
+    env: {
+      DB_DATABASE: ':memory:',
+      JWT_SECRET: 'e2e-secret',
+      JWT_EXPIRES_IN: '1h',
+    },
   },
 });
