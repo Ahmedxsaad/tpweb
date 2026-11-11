@@ -5,6 +5,9 @@ import { CommonModule } from './common/common.module.js';
 import { typeOrmConfig } from './config/typeorm.config.js';
 import { InjectionDemoModule } from './injection-demo/injection-demo.module.js';
 import { TodoModule } from './todo/todo.module.js';
+import { UserModule } from './user/user.module.js';
+import { CvModule } from './cv/cv.module.js';
+import { SkillModule } from './skill/skill.module.js';
 
 @Module({
   imports: [
@@ -16,6 +19,9 @@ import { TodoModule } from './todo/todo.module.js';
     CommonModule,
     InjectionDemoModule,
     TodoModule,
+    UserModule,
+    CvModule,
+    SkillModule,
   ],
 })
 export class AppModule {}
