@@ -26,4 +26,9 @@ export const AUTH_MESSAGES = {
   invalidToken: 'Accès refusé : token invalide ou expiré',
   missingUserId: "Accès refusé : le token ne contient pas d'userId",
   notOwner: "Accès refusé : vous n'êtes pas le propriétaire de cette ressource",
+  usernameTaken: "Ce nom d'utilisateur est déjà utilisé",
+  emailTaken: 'Cette adresse e-mail est déjà utilisée',
+  invalidCredentials: "Nom d'utilisateur ou mot de passe incorrect",
+  unauthenticated: 'Accès refusé : token Bearer absent, invalide ou expiré',
+  userNotFound: "Accès refusé : le compte de ce token n'existe plus",
 };
