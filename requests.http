@@ -266,3 +266,66 @@ PATCH {{baseUrl}}/cv/{{cvId}}
 Content-Type: application/json
 
 { "skillIds": [] }
+
+### ---------- E4/E5: register, login and the JWT strategy (P4) ----------
+### Run "Login" first: the /auth/me requests reuse its token (VS Code REST Client).
+### expiredToken is alice's payload signed with the JWT_SECRET of .env.example, expired in 2023.
+@expiredToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoiYWxpY2UiLCJyb2xlIjoidXNlciIsImlhdCI6MTcwMDAwMDAwMCwiZXhwIjoxNzAwMDAzNjAwfQ.VtWrJ4b3U9BhIpo8ckJiac4uqT9YqQs6qy4mePAusVI
+
+### Register, answers 201 with role "user" and no password
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "alice", "email": "alice@example.com", "password": "correct-horse" }
+
+### Same username again, answers 409
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "alice", "email": "other@example.com", "password": "correct-horse" }
+
+### Same email with another username, answers 409
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "alice2", "email": "alice@example.com", "password": "correct-horse" }
+
+### Role sent by the client, answers 400: RegisterDto has no role field
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "mallory", "email": "mallory@example.com", "password": "mallory-pass", "role": "admin" }
+
+### Login, answers 200 with { access_token }. Paste it on jwt.io to read the payload
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "alice", "password": "correct-horse" }
+
+### Wrong password, answers 401
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "alice", "password": "wrong-password" }
+
+### Unknown user, answers the same 401 as a wrong password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "nobody", "password": "correct-horse" }
+
+### No token, answers 401
+GET {{baseUrl}}/auth/me
+
+### Garbage token, answers 401
+GET {{baseUrl}}/auth/me
+Authorization: Bearer not.a.jwt
+
+### Expired token, answers 401
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{expiredToken}}
+
+### Token from the login above, answers 200 with the current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{login.response.body.access_token}}
