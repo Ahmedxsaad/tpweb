@@ -33,3 +33,21 @@ npm run test:e2e   # end-to-end tests (in-memory database)
 | Method | Path              | Description                               |
 | ------ | ----------------- | ----------------------------------------- |
 | GET    | `/injection-demo` | Returns a uuid from the injected provider |
+
+## Authorization (auth branch)
+
+Every `/cv` route needs `Authorization: Bearer <access_token>`. The owner of a CV is
+always the connected user, never a field of the body.
+
+| Route                              | Who                                            |
+| ---------------------------------- | ---------------------------------------------- |
+| `POST /cv`                         | any logged-in user, becomes the owner          |
+| `GET /cv`                          | admin: every CV, user: own CVs only            |
+| `GET /cv/:id`                      | owner or admin, else 403                       |
+| `PATCH /cv/:id`, `DELETE /cv/:id`  | owner only, else 403 (404 if it doesn't exist) |
+| `/user`, `/user/:id` (all methods) | admin only                                     |
+| `POST/PATCH/DELETE /skill`         | admin only (`GET /skill` stays public)         |
+
+Roles are checked by `RolesGuard` from `@Roles(...)` metadata, so a new role only
+needs an entry in `RoleEnum` and a `@Roles(...)` on the routes it opens. Use
+`@AdminOnly()` for `JwtAuthGuard` + `RolesGuard` + `@Roles(RoleEnum.ADMIN)` in one line.

@@ -31,4 +31,6 @@ export const AUTH_MESSAGES = {
   invalidCredentials: "Nom d'utilisateur ou mot de passe incorrect",
   unauthenticated: 'Accès refusé : token Bearer absent, invalide ou expiré',
   userNotFound: "Accès refusé : le compte de ce token n'existe plus",
+  insufficientRole: "Accès refusé : votre rôle n'autorise pas cette action",
+  cannotViewCv: "Accès refusé : vous n'avez pas accès à ce CV",
 };
