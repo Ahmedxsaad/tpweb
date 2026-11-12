@@ -329,3 +329,142 @@ Authorization: Bearer {{expiredToken}}
 ### Token from the login above, answers 200 with the current user
 GET {{baseUrl}}/auth/me
 Authorization: Bearer {{login.response.body.access_token}}
+
+### ---------- E6/E7/E8: ownership, roles and listing (P5) ----------
+### Needs two users and one admin. Register alice and bob with the requests of the
+### P4 section (alice already is), then register "root" the same way and promote it,
+### because registration never creates an admin:
+###   sqlite3 todo.sqlite "UPDATE user SET role = 'admin' WHERE username = 'root'"
+### (P3's seeder on the auth branch will create a known admin for the demo.)
+### The role is read from the database on every request, so no new login is needed
+### after the promotion, but log root in once to get a token.
+
+### Alice's token
+# @name aliceLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "alice", "password": "correct-horse" }
+
+### Bob's token
+# @name bobLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "bob", "password": "bob-password" }
+
+### Admin's token
+# @name rootLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "root", "password": "root-password" }
+
+### No token, answers 401 (same for every /cv route)
+GET {{baseUrl}}/cv
+
+### Alice creates a CV, answers 201 and the CV carries alice as its user
+# @name aliceCv
+POST {{baseUrl}}/cv
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "name": "Ben Salah", "firstname": "Alice", "age": 30, "cin": "12345678", "job": "Developer", "path": "alice.pdf" }
+
+### Owner sent in the body, answers 400: the owner always comes from the token
+POST {{baseUrl}}/cv
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "name": "Ben Salah", "firstname": "Alice", "age": 30, "cin": "12345679", "job": "Developer", "path": "alice.pdf", "userId": 2 }
+
+### Bob creates a CV too, so that the listings below differ
+POST {{baseUrl}}/cv
+Authorization: Bearer {{bobLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "name": "Trabelsi", "firstname": "Bob", "age": 41, "cin": "87654321", "job": "Tester", "path": "bob.pdf" }
+
+### E8: alice lists CVs, answers 200 with her own only
+GET {{baseUrl}}/cv
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+
+### E8: the admin lists CVs, answers 200 with all of them
+GET {{baseUrl}}/cv
+Authorization: Bearer {{rootLogin.response.body.access_token}}
+
+### Alice reads her CV, answers 200
+GET {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+
+### Bob reads alice's CV, answers 403
+GET {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{bobLogin.response.body.access_token}}
+
+### The admin reads alice's CV, answers 200
+GET {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{rootLogin.response.body.access_token}}
+
+### Bob updates alice's CV, answers 403
+PATCH {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{bobLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "job": "Hacked" }
+
+### The admin updates alice's CV, answers 403: only the owner modifies (to confirm with the teacher)
+PATCH {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{rootLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "job": "Hacked" }
+
+### Alice updates her CV, answers 200
+PATCH {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "job": "Architect" }
+
+### Unknown CV, answers 404 and not 403
+PATCH {{baseUrl}}/cv/999999
+Authorization: Bearer {{bobLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "job": "Ghost" }
+
+### Bob deletes alice's CV, answers 403
+DELETE {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{bobLogin.response.body.access_token}}
+
+### Alice deletes her CV, answers 200
+DELETE {{baseUrl}}/cv/{{aliceCv.response.body.id}}
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+
+### E7: alice calls an admin route, answers 403
+GET {{baseUrl}}/user
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+
+### E7: no token on an admin route, answers 401
+GET {{baseUrl}}/user
+
+### E7: the admin lists the users, answers 200 (no password in the answer)
+GET {{baseUrl}}/user
+Authorization: Bearer {{rootLogin.response.body.access_token}}
+
+### E7: skill reads stay public, answers 200
+GET {{baseUrl}}/skill
+
+### E7: alice creates a skill, answers 403
+POST {{baseUrl}}/skill
+Authorization: Bearer {{aliceLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "designation": "Docker" }
+
+### E7: the admin creates a skill, answers 201
+POST {{baseUrl}}/skill
+Authorization: Bearer {{rootLogin.response.body.access_token}}
+Content-Type: application/json
+
+{ "designation": "Docker" }
