@@ -8,11 +8,14 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
+import { AdminOnly } from '../auth/decorators/admin-only.decorator.js';
 import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 
+// Admin only, class-wide: a new route added here is protected by default.
 @Controller('user')
+@AdminOnly()
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
