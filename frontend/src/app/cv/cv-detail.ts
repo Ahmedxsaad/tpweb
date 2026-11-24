@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CvService } from '../services/cv.service';
 import { EmbaucheService } from '../services/embauche.service';
 
@@ -15,7 +15,15 @@ import { EmbaucheService } from '../services/embauche.service';
       </div>
     }
   `,
-  styles: `.card { padding: 1rem; background: white; border: 1px solid #ddd; text-align: center; }`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: `
+    .card {
+      padding: 1rem;
+      background: white;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+  `,
 })
 export class CvDetail {
   cvService = inject(CvService);
