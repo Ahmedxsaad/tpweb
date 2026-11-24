@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -19,11 +19,26 @@ import { FormsModule } from '@angular/forms';
       <div class="result">Discount : {{ discount() | currency }}</div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    .row { display: flex; gap: 1rem; margin-bottom: 1rem; }
-    label, .result { flex: 1; }
-    label input { display: block; width: 100%; }
-    .result { padding: 0.75rem; background: #e8eef7; border-radius: 4px; }
+    .row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    label,
+    .result {
+      flex: 1;
+    }
+    label input {
+      display: block;
+      width: 100%;
+    }
+    .result {
+      padding: 0.75rem;
+      background: #e8eef7;
+      border-radius: 4px;
+    }
   `,
 })
 export class Ttc {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Todo } from '../todo/todo';
 
 @Component({
@@ -15,9 +15,15 @@ import { Todo } from '../todo/todo';
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    .week { display: flex; gap: 1rem; }
-    .day { flex: 1; }
+    .week {
+      display: flex;
+      gap: 1rem;
+    }
+    .day {
+      flex: 1;
+    }
   `,
 })
 export class WeekTodo {
