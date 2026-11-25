@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-color',
@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
     <!-- bind the style property directly. An empty value removes it, so the CSS default is back -->
     <div class="color-box" [style.backgroundColor]="color"></div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .color-box {
       margin-top: 1rem;

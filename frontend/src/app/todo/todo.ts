@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TodoService } from '../services/todo.service';
 import { Todo as TodoModel } from '../models/todo';
@@ -22,9 +22,15 @@ import { Todo as TodoModel } from '../models/todo';
       }
     </ul>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
-    label { display: block; margin-bottom: 0.4rem; }
-    input { width: 100%; }
+    label {
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+    input {
+      width: 100%;
+    }
   `,
 })
 export class Todo {

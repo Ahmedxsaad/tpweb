@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { NgStyle } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -20,7 +20,13 @@ import { FormsModule } from '@angular/forms';
       </select>
     </div>
   `,
-  styles: `.row { display: flex; gap: 1rem; }`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: `
+    .row {
+      display: flex;
+      gap: 1rem;
+    }
+  `,
 })
 export class MiniWord {
   color = '#2e8b3d';
