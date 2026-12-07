@@ -1,7 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, FindOptionsWhere } from 'typeorm';
-import { notFoundMessage } from '../common/validation/validation-messages.js';
+import {
+  AUTH_MESSAGES,
+  notFoundMessage,
+} from '../common/validation/validation-messages.js';
 import { TodoEntity } from './entities/todo.entity.js';
 import { StatusEnum } from './enums/status.enum.js';
 import { AddTodoDto } from './dto/add-todo.dto.js';
@@ -53,55 +60,69 @@ export class TodoService {
   }
 
   // version 1 ----
-  async addTodoManually(dto: AddTodoDto): Promise<TodoEntity> {
+  async addTodoManually(dto: AddTodoDto, userId: number): Promise<TodoEntity> {
     const todo = new TodoEntity();
     todo.name = dto.name;
     todo.description = dto.description;
+    todo.userId = userId;
 
     return this.todoRepository.save(todo);
   }
 
   //version 2
-  async addTodo(dto: AddTodoDto): Promise<TodoEntity> {
-    const todo = this.todoRepository.create(dto);
+  async addTodo(dto: AddTodoDto, userId: number): Promise<TodoEntity> {
+    const todo = this.todoRepository.create({ ...dto, userId });
 
     return this.todoRepository.save(todo);
   }
 
-  async updateTodo(id: number, dto: UpdateTodoDto): Promise<TodoEntity> {
-    const todo = await this.todoRepository.preload({ id, ...dto });
+  async updateTodo(
+    id: number,
+    dto: UpdateTodoDto,
+    userId: number,
+  ): Promise<TodoEntity> {
+    const todo = await this.findOwnedTodo(id, userId);
+    this.todoRepository.merge(todo, dto); // copies the sent fields onto the todo
+
+    return this.todoRepository.save(todo);
+  }
+
+  async deleteTodo(id: number, userId: number): Promise<void> {
+    await this.findOwnedTodo(id, userId, true);
+    await this.todoRepository.delete(id);
+  }
+
+  async softDeleteTodo(id: number, userId: number): Promise<void> {
+    await this.findOwnedTodo(id, userId);
+    await this.todoRepository.softDelete(id);
+  }
+
+  async restoreTodo(id: number, userId: number): Promise<void> {
+    await this.findOwnedTodo(id, userId, true);
+    await this.todoRepository.restore(id);
+  }
+
+  // Loads the todo and checks that userId created it:
+  // 404 if it doesn't exist, 403 if it belongs to someone else.
+  // withDeleted = true also finds soft-deleted todos (needed to restore them).
+  private async findOwnedTodo(
+    id: number,
+    userId: number,
+    withDeleted = false,
+  ): Promise<TodoEntity> {
+    const todo = await this.todoRepository.findOne({
+      where: { id },
+      withDeleted,
+    });
 
     if (!todo) {
       throw new NotFoundException(notFoundMessage(id));
     }
-
-    return this.todoRepository.save(todo);
-  }
-
-  async deleteTodo(id: number): Promise<void> {
-    const result = await this.todoRepository.delete(id);
-
-    if (result.affected === 0) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
+    if (todo.userId !== userId) {
+      throw new ForbiddenException(AUTH_MESSAGES.notOwner);
     }
-  }
 
-  async softDeleteTodo(id: number): Promise<void> {
-    const result = await this.todoRepository.softDelete(id);
-
-    if (result.affected === 0) {
-      throw new NotFoundException(`Todo avec l'id ${id} introuvable`);
-    }
-  }
-
-  async restoreTodo(id: number): Promise<void> {
-    const result = await this.todoRepository.restore(id);
-
-    if (result.affected === 0) {
-      throw new NotFoundException(
-        `Todo avec l'id ${id} introuvable ou non restaurable`,
-      );
-    }
+    return todo;
   }
 
   async countByStatus(): Promise<Record<StatusEnum, number>> {

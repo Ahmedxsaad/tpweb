@@ -1,46 +1,64 @@
 @baseUrl = http://localhost:3000
 
+# TP2 Exercise 1: every /todo route needs an "auth-user" header with a JWT.
+# Tokens signed with JWT_SECRET=dev-secret-change-me (paste one in jwt.io to read it).
+# payload {"userId": 1}
+@tokenUser1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjF9.wGMtdQQQuFBD-ndx6JenCt9pBY85SDjg3Ah9lqytPaI
+# payload {"userId": 2}
+@tokenUser2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjJ9.sMcYux2b3GJxH2PDurIxtpe-sbQwGakOsmaeEA0GOqs
+# payload {"role": "user"}: valid signature but no userId
+@tokenNoUserId = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoidXNlciJ9.ojipWtlRcC_1xPhim2wuHVvhechedJcjP2njvDTpRc0
+# payload {"userId": 1} but signed with another secret
+@tokenBadSecret = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjF9.b8kIPB7Cwo-qtqcw8MimOe3MwWEEM8UPMl4O0bRRZRI
+
 ### P3 validation: each request below must answer 400 with the messages from
 ### common/validation/validation-messages.ts. They need P4's POST and PATCH routes.
 
 ### Empty name
 POST {{baseUrl}}/todo
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "", "description": "Acheter du pain et du lait" }
 
 ### Name too short (2 characters)
 POST {{baseUrl}}/todo
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "ab", "description": "Acheter du pain et du lait" }
 
 ### Name too long (11 characters)
 POST {{baseUrl}}/todo
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "abcdefghijk", "description": "Acheter du pain et du lait" }
 
 ### Description too short
 POST {{baseUrl}}/todo
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "court" }
 
 ### Extra field rejected by forbidNonWhitelisted
 POST {{baseUrl}}/todo
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "Acheter du pain et du lait", "id": 99 }
 
 ### Unknown status
 PATCH {{baseUrl}}/todo/1
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "status": "archived" }
 
 ### Null name is rejected, not treated as omitted
 PATCH {{baseUrl}}/todo/1
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": null }
@@ -49,34 +67,41 @@ Content-Type: application/json
 
 ### Exercise 7, version 2: repository.create(dto) builds the entity, save() inserts it
 POST {{baseUrl}}/todo
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "Acheter du pain et du lait" }
 
 ### Exercise 7, version 1: the entity is built by hand with new TodoEntity()
 POST {{baseUrl}}/todo/manual
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "Reviser", "description": "Reviser le cours de NestJS" }
 
 ### Exercise 13: an existing todo
 GET {{baseUrl}}/todo/1
+auth-user: {{tokenUser1}}
 
 ### Exercise 13: unknown id, answers 404 with the shared message
 GET {{baseUrl}}/todo/999
+auth-user: {{tokenUser1}}
 
 ### Exercise 13: not a number, ParseIntPipe answers 400 before the service runs
 GET {{baseUrl}}/todo/abc
+auth-user: {{tokenUser1}}
 
 ### Exercise 8: partial update, only the status changes
 PATCH {{baseUrl}}/todo/1
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "status": "in_progress" }
 
 ### Exercise 8: run this right after the previous request. Only the name changes and
-### the status set above survives, which is what preload() merging does.
+### the status set above survives, which is what merge() does.
 PATCH {{baseUrl}}/todo/1
+auth-user: {{tokenUser1}}
 Content-Type: application/json
 
 { "name": "Marche" }
@@ -89,29 +114,219 @@ Content-Type: application/json
 ### ---------- Search and Pagination ----------------Exercise
 ### Exercise 12/14/15: no parameter, first page with the default limit
 GET {{baseUrl}}/todo
+auth-user: {{tokenUser1}}
 
 ### Exercise 14: text only, name OR description contains "pain"
 GET {{baseUrl}}/todo?search=pain
+auth-user: {{tokenUser1}}
 
 ### Exercise 14: status only
 GET {{baseUrl}}/todo?status=pending
+auth-user: {{tokenUser1}}
 
 ### Exercise 14: both criteria
 GET {{baseUrl}}/todo?search=pain&status=pending
+auth-user: {{tokenUser1}}
 
 ### Exercise 15: page 2, two todos per page
 GET {{baseUrl}}/todo?page=2&limit=2
+auth-user: {{tokenUser1}}
 
 ### Exercise 15: page 0, answers 400
 GET {{baseUrl}}/todo?page=0
+auth-user: {{tokenUser1}}
 
 ### Exercise 15: limit above the maximum, answers 400
 GET {{baseUrl}}/todo?limit=500
+auth-user: {{tokenUser1}}
 
 ### Exercise 14: unknown status, answers 400
 GET {{baseUrl}}/todo?status=foo
+auth-user: {{tokenUser1}}
 
 
+### ================= TP2 Exercise 1: auth middleware =================
+### Run the requests in order on an empty database (delete todo.sqlite first).
 
+### 401: no auth-user header
+GET {{baseUrl}}/todo
 
+### 401: the signature does not match JWT_SECRET
+GET {{baseUrl}}/todo
+auth-user: {{tokenBadSecret}}
 
+### 401: valid token but no userId inside
+GET {{baseUrl}}/todo
+auth-user: {{tokenNoUserId}}
+
+### 401: not a JWT at all
+GET {{baseUrl}}/todo
+auth-user: hello
+
+### User 1 creates todo 1: the answer contains "userId": 1
+POST {{baseUrl}}/todo
+Content-Type: application/json
+auth-user: {{tokenUser1}}
+
+{ "name": "Courses", "description": "Acheter du pain et du lait" }
+
+### User 2 can still read it (only add, update and delete are restricted)
+GET {{baseUrl}}/todo/1
+auth-user: {{tokenUser2}}
+
+### 403: user 2 tries to update user 1's todo
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+auth-user: {{tokenUser2}}
+
+{ "status": "done" }
+
+### 403: user 2 tries to delete user 1's todo
+DELETE {{baseUrl}}/todo/1
+auth-user: {{tokenUser2}}
+
+### 403: user 2 tries to soft delete user 1's todo
+DELETE {{baseUrl}}/todo/1/soft
+auth-user: {{tokenUser2}}
+
+### 200: the owner updates it
+PATCH {{baseUrl}}/todo/1
+Content-Type: application/json
+auth-user: {{tokenUser1}}
+
+{ "status": "done" }
+
+### 200: the owner soft deletes it
+DELETE {{baseUrl}}/todo/1/soft
+auth-user: {{tokenUser1}}
+
+### 403: user 2 tries to restore it
+PATCH {{baseUrl}}/todo/1/restore
+auth-user: {{tokenUser2}}
+
+### 200: the owner restores it
+PATCH {{baseUrl}}/todo/1/restore
+auth-user: {{tokenUser1}}
+
+### 200: the owner deletes it for good
+DELETE {{baseUrl}}/todo/1
+auth-user: {{tokenUser1}}
+
+### ================= TP2 Exercise 2: User, Skill and Cv =================
+### Run in order on an empty database (stop the server, delete todo.sqlite, restart).
+### These routes are not protected yet (that comes in exercises 6 and 7).
+
+### Create user 1
+POST {{baseUrl}}/user
+Content-Type: application/json
+
+{ "username": "sami", "email": "sami@mail.com", "password": "secret" }
+
+### Create user 2
+POST {{baseUrl}}/user
+Content-Type: application/json
+
+{ "username": "lina", "email": "lina@mail.com", "password": "secret" }
+
+### 400: empty username, bad email, no password
+POST {{baseUrl}}/user
+Content-Type: application/json
+
+{ "username": "", "email": "nope" }
+
+### The password is never returned (select: false)
+GET {{baseUrl}}/user
+
+### Create skills 1, 2 and 3
+POST {{baseUrl}}/skill
+Content-Type: application/json
+
+{ "designation": "NestJS" }
+
+###
+POST {{baseUrl}}/skill
+Content-Type: application/json
+
+{ "designation": "Angular" }
+
+###
+POST {{baseUrl}}/skill
+Content-Type: application/json
+
+{ "designation": "Docker" }
+
+### CV 1, owned by user 1, with skills 1 and 2
+POST {{baseUrl}}/cv
+Content-Type: application/json
+
+{
+  "name": "Ben Ali",
+  "firstname": "Sami",
+  "age": 24,
+  "cin": "01234567",
+  "job": "Developer",
+  "userId": 1,
+  "skillIds": [1, 2]
+}
+
+### CV 2, owned by user 2, no skills, with a picture path
+POST {{baseUrl}}/cv
+Content-Type: application/json
+
+{
+  "name": "Trabelsi",
+  "firstname": "Lina",
+  "age": 30,
+  "cin": "87654321",
+  "job": "Designer",
+  "path": "images/lina.png",
+  "userId": 2
+}
+
+### 404: user 99 doesn't exist
+POST {{baseUrl}}/cv
+Content-Type: application/json
+
+{ "name": "X", "firstname": "Y", "age": 20, "cin": "11111111", "job": "Dev", "userId": 99 }
+
+### 404: skill 99 doesn't exist
+POST {{baseUrl}}/cv
+Content-Type: application/json
+
+{ "name": "X", "firstname": "Y", "age": 20, "cin": "11111111", "job": "Dev", "userId": 1, "skillIds": [1, 99] }
+
+### 400: every rule broken at once
+POST {{baseUrl}}/cv
+Content-Type: application/json
+
+{ "name": "", "age": -3, "cin": "12ab", "job": "Dev", "userId": "one", "skillIds": "1" }
+
+### All CVs, each with its user and skills (eager relations)
+GET {{baseUrl}}/cv
+
+### One CV
+GET {{baseUrl}}/cv/1
+
+### Change the job and replace the skills by [3]
+PATCH {{baseUrl}}/cv/1
+Content-Type: application/json
+
+{ "job": "Tech lead", "skillIds": [3] }
+
+### 400: the owner can't be changed by an update
+PATCH {{baseUrl}}/cv/1
+Content-Type: application/json
+
+{ "userId": 2 }
+
+### 400: a field can be left out, but not set to null
+PATCH {{baseUrl}}/cv/1
+Content-Type: application/json
+
+{ "name": null }
+
+### Soft delete CV 2, then reading it answers 404
+DELETE {{baseUrl}}/cv/2
+
+###
+GET {{baseUrl}}/cv/2

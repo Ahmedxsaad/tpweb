@@ -1,0 +1,70 @@
+import { NestFactory } from '@nestjs/core';
+import {
+  rand,
+  randAvatar,
+  randBoolean,
+  randEmail,
+  randFirstName,
+  randJobTitle,
+  randLastName,
+  randNumber,
+  randPassword,
+  randSkill,
+  randUserName,
+} from '@ngneat/falso';
+import { AppModule } from '../app.module.js';
+import { CvService } from '../cv/cv.service.js';
+import { SkillEntity } from '../skill/entities/skill.entity.js';
+import { SkillService } from '../skill/skill.service.js';
+import { UserEntity } from '../user/entities/user.entity.js';
+import { UserService } from '../user/user.service.js';
+
+const USER_COUNT = 5;
+const SKILL_COUNT = 10;
+const CV_COUNT = 20;
+
+async function bootstrap() {
+  // A Nest app with no HTTP server: only the IoC container (modules + providers).
+  const app = await NestFactory.createApplicationContext(AppModule);
+
+  // Ask the container for the services we need.
+  const userService = app.get(UserService);
+  const skillService = app.get(SkillService);
+  const cvService = app.get(CvService);
+
+  const users: UserEntity[] = [];
+  for (let i = 0; i < USER_COUNT; i++) {
+    const user = await userService.create({
+      username: randUserName(),
+      email: randEmail(),
+      password: randPassword(),
+    });
+    users.push(user);
+  }
+
+  const skills: SkillEntity[] = [];
+  // new Set(...) removes duplicates if falso returns the same skill twice
+  for (const designation of new Set(randSkill({ length: SKILL_COUNT }))) {
+    skills.push(await skillService.create({ designation }));
+  }
+
+  for (let i = 0; i < CV_COUNT; i++) {
+    await cvService.create({
+      name: randLastName(),
+      firstname: randFirstName(),
+      age: randNumber({ min: 18, max: 65 }),
+      cin: String(randNumber({ min: 0, max: 99999999 })).padStart(8, '0'),
+      job: randJobTitle(),
+      path: randAvatar(),
+      userId: rand(users).id, // a random owner
+      skillIds: skills.filter(() => randBoolean()).map((skill) => skill.id), // a random subset
+    });
+  }
+
+  console.log(
+    `Seed done: ${users.length} users, ${skills.length} skills, ${CV_COUNT} CVs`,
+  );
+  await app.close(); // closes the database connection so the script can end
+}
+
+await bootstrap();

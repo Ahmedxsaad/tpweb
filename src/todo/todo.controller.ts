@@ -16,6 +16,7 @@ import { UpdateTodoDto } from './dto/update-todo.dto.js';
 import { TodoEntity } from './entities/todo.entity.js';
 import { SearchTodoDto } from './dto/search-todo.dto.js';
 import { PaginatedResult } from '../common/interfaces/paginated-result.interface.js';
+import { UserId } from '../common/decorators/user-id.decorator.js';
 
 @Controller('todo')
 export class TodoController {
@@ -36,35 +37,45 @@ export class TodoController {
   }
 
   @Post()
-  addTodo(@Body() dto: AddTodoDto) {
-    return this.todoService.addTodo(dto);
+  addTodo(@Body() dto: AddTodoDto, @UserId() userId: number) {
+    return this.todoService.addTodo(dto, userId);
   }
 
   @Post('manual')
-  addTodoManually(@Body() dto: AddTodoDto) {
-    return this.todoService.addTodoManually(dto);
+  addTodoManually(@Body() dto: AddTodoDto, @UserId() userId: number) {
+    return this.todoService.addTodoManually(dto, userId);
   }
 
   @Patch(':id')
   updateTodo(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateTodoDto,
+    @UserId() userId: number,
   ) {
-    return this.todoService.updateTodo(id, dto);
+    return this.todoService.updateTodo(id, dto, userId);
   }
 
   @Delete(':id')
-  deleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.todoService.deleteTodo(id);
+  deleteTodo(
+    @Param('id', ParseIntPipe) id: number,
+    @UserId() userId: number,
+  ): Promise<void> {
+    return this.todoService.deleteTodo(id, userId);
   }
 
   @Delete(':id/soft')
-  softDeleteTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.todoService.softDeleteTodo(id);
+  softDeleteTodo(
+    @Param('id', ParseIntPipe) id: number,
+    @UserId() userId: number,
+  ): Promise<void> {
+    return this.todoService.softDeleteTodo(id, userId);
   }
 
   @Patch(':id/restore')
-  restoreTodo(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.todoService.restoreTodo(id);
+  restoreTodo(
+    @Param('id', ParseIntPipe) id: number,
+    @UserId() userId: number,
+  ): Promise<void> {
+    return this.todoService.restoreTodo(id, userId);
   }
 }

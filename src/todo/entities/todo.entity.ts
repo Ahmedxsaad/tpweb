@@ -19,4 +19,8 @@ export class TodoEntity extends TimestampEntities {
     default: StatusEnum.PENDING,
   })
   status: StatusEnum;
+
+  // id of the user who created the todo (comes from the auth-user token)
+  @Column({ type: 'integer' })
+  userId: number;
 }
