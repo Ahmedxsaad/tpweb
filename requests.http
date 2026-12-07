@@ -610,3 +610,29 @@ Authorization: Bearer {{loginAdmin.response.body.access_token}}
 ### 403 again
 GET {{baseUrl}}/user
 Authorization: Bearer {{login.response.body.access_token}}
+
+### ================= TP2 Exercise 8: an admin sees every CV =================
+### Needs "login" (sami), "loginAdmin" and "samiCv" (exercise 6 section).
+
+### The admin gets every CV, whoever the owner is
+GET {{baseUrl}}/cv
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### Sami still gets only his own
+GET {{baseUrl}}/cv
+Authorization: Bearer {{login.response.body.access_token}}
+
+### 200: the admin can open sami's CV
+GET {{baseUrl}}/cv/{{samiCv.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### 403: but can't change it (changing stays for the owner only)
+PATCH {{baseUrl}}/cv/{{samiCv.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{ "job": "Changed by admin" }
+
+### 403: nor delete it
+DELETE {{baseUrl}}/cv/{{samiCv.response.body.id}}
+Authorization: Bearer {{loginAdmin.response.body.access_token}}

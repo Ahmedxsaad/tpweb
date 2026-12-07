@@ -57,7 +57,7 @@ npm run test:e2e   # end-to-end tests (in-memory database)
 | *      | `/todo/...`       | Todo API (needs the token)                |
 | *      | `/user`           | Admins only                               |
 | GET    | `/skill`          | Public; POST/PATCH/DELETE admins only     |
-| *      | `/cv`             | Own CVs only, owner = logged-in user (token) |
+| *      | `/cv`             | Owner = logged-in user; a user sees and changes only their own CVs, an admin sees every CV (changes stay owner-only) |
 | POST   | `/auth/register`  | Create an account (role `user`)           |
 | POST   | `/auth/login`     | Returns `{ access_token }` (a JWT)        |
 | GET    | `/auth/me`        | The logged-in user (needs the token)      |
