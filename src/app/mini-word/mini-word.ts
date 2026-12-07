@@ -9,10 +9,7 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './mini-word.html',
 })
 export class MiniWord {
-  // The fonts the user can choose from.
-  // "name" is what the list shows.
-  // "family" is what CSS uses: the font, then a backup family that always
-  // exists (serif, sans-serif...), in case the font is not installed.
+  // family = the font + a fallback if it isn't installed
   readonly fonts = [
     { name: 'Arial', family: 'Arial, sans-serif' },
     { name: 'Times New Roman', family: '"Times New Roman", serif' },
@@ -22,8 +19,7 @@ export class MiniWord {
     { name: 'Comic Sans MS', family: '"Comic Sans MS", cursive' },
   ];
 
-  // The 3 settings of the paragraph, with their starting values.
-  readonly color = signal('#198754'); // green
-  readonly size = signal(30); // in pixels
-  readonly font = signal(this.fonts[0].family); // Arial
+  readonly color = signal('#198754');
+  readonly size = signal(30);
+  readonly font = signal(this.fonts[0].family);
 }

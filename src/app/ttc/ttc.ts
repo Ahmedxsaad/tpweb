@@ -9,10 +9,9 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './ttc.html',
 })
 export class Ttc {
-  readonly price = signal(0); 
-  readonly quantity = signal(1); 
-  readonly tva = signal(18); 
-
+  readonly price = signal(0);
+  readonly quantity = signal(1);
+  readonly tva = signal(18);
 
   readonly unitPriceTtc = computed(() => this.price() * (1 + this.tva() / 100));
 

@@ -1,7 +1,6 @@
 import { Component } from '@angular/core';
 import { DayTodo } from '../day-todo/day-todo';
 
-// The whole week: one DayTodo per day.
 @Component({
   imports: [DayTodo],
   selector: 'app-week-todo',

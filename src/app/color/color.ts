@@ -17,6 +17,6 @@ export class Color {
 
   reset(input: HTMLInputElement) {
     this.color.set(this.defaultColor);
-    input.value = ''; 
+    input.value = '';
   }
 }

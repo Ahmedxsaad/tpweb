@@ -1,8 +1,6 @@
 import { Service, signal } from '@angular/core';
 import { Cv } from './cv.model';
 
-// The service that manages the CVs.
-// For now, it simply holds the list of CVs we have.
 @Service()
 export class CvService {
   private readonly cvs = signal<Cv[]>([
@@ -33,7 +31,7 @@ export class CvService {
       job: 'Student looking for a job',
       path: '',
     },
-    // Two more (made-up) CVs, so we can hire more than 3 people.
+    // made up, so the budget (3) can be exceeded
     {
       id: 4,
       name: 'Mansour',
@@ -54,7 +52,6 @@ export class CvService {
     },
   ]);
 
-  // Get the list of CVs (read-only).
   getCvs() {
     return this.cvs.asReadonly();
   }
