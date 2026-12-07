@@ -16,10 +16,12 @@ import { CvService } from '../cv/cv.service.js';
 import { SkillEntity } from '../skill/entities/skill.entity.js';
 import { SkillService } from '../skill/skill.service.js';
 import { UserEntity } from '../user/entities/user.entity.js';
+import { RoleEnum } from '../user/enums/role.enum.js';
 import { UserService } from '../user/user.service.js';
 
 // Every seeded user gets this password, so you can log in as any of them.
 const SEED_PASSWORD = 'secret123';
+const ADMIN_USERNAME = 'admin';
 const USER_COUNT = 5;
 const SKILL_COUNT = 10;
 const CV_COUNT = 20;
@@ -32,6 +34,17 @@ async function bootstrap() {
   const userService = app.get(UserService);
   const skillService = app.get(SkillService);
   const cvService = app.get(CvService);
+
+  // One admin, to test the admin-only routes. Nobody can register as admin,
+  // so it is created here, only the first time (the seeder can run again).
+  if (!(await userService.findByUsernameWithPassword(ADMIN_USERNAME))) {
+    await userService.create({
+      username: ADMIN_USERNAME,
+      email: 'admin@mail.com',
+      password: SEED_PASSWORD,
+      role: RoleEnum.ADMIN,
+    });
+  }
 
   const users: UserEntity[] = [];
   for (let i = 0; i < USER_COUNT; i++) {
@@ -70,6 +83,7 @@ async function bootstrap() {
   console.log(
     `Users (password "${SEED_PASSWORD}"): ${users.map((user) => user.username).join(', ')}`,
   );
+  console.log(`Admin: "${ADMIN_USERNAME}" / "${SEED_PASSWORD}"`);
   await app.close(); // closes the database connection so the script can end
 }
 

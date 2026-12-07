@@ -23,4 +23,5 @@ export const AUTH_MESSAGES = {
   notOwner: 'Cet élément appartient à un autre utilisateur',
   alreadyTaken: "Ce nom d'utilisateur ou cet email est déjà utilisé",
   badCredentials: "Nom d'utilisateur ou mot de passe incorrect",
+  forbiddenRole: "Votre rôle ne vous permet pas d'accéder à cette ressource",
 };

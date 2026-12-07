@@ -34,6 +34,13 @@ Compiles the project, then runs `src/commands/cv.seeder.ts` (a standalone Nest
 app, no HTTP server) which adds 5 users, about 10 skills and 20 CVs made with
 `@ngneat/falso`. Each run adds more; delete `todo.sqlite` to start from empty.
 Every seeded user has the password `secret123`; the script prints their usernames.
+It also creates the admin account `admin` / `secret123` (only the first time).
+
+## Roles
+
+`RolesGuard` lets a request through only if the user's role is in the route's
+`@Roles(...)`. To add a role: add it to `RoleEnum`, then list it in `@Roles(...)`
+on the routes it opens. `@AdminOnly()` = `JwtAuthGuard` + `RolesGuard` + `@Roles(RoleEnum.ADMIN)`.
 
 ## Tests
 
@@ -48,7 +55,8 @@ npm run test:e2e   # end-to-end tests (in-memory database)
 | ------ | ----------------- | ----------------------------------------- |
 | GET    | `/injection-demo` | Returns a uuid from the injected provider |
 | *      | `/todo/...`       | Todo API (needs the token)                |
-| *      | `/user`, `/skill` | CRUD                                      |
+| *      | `/user`           | Admins only                               |
+| GET    | `/skill`          | Public; POST/PATCH/DELETE admins only     |
 | *      | `/cv`             | Own CVs only, owner = logged-in user (token) |
 | POST   | `/auth/register`  | Create an account (role `user`)           |
 | POST   | `/auth/login`     | Returns `{ access_token }` (a JWT)        |

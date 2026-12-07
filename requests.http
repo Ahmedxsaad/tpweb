@@ -27,6 +27,13 @@ Content-Type: application/json
 
 { "username": "sami", "password": "secret123" }
 
+### Log in as the admin (created by "npm run seed:cvs"); used by the admin-only requests
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "secret123" }
+
 ### P3 validation: each request below must answer 400 with the messages from
 ### common/validation/validation-messages.ts. They need P4's POST and PATCH routes.
 
@@ -234,43 +241,52 @@ auth-user: {{tokenUser1}}
 ### Run in order on an empty database (stop the server, delete todo.sqlite, restart).
 ### auth branch: the /cv requests send sami's token (run "login" at the top first) and
 ### no userId anymore: the owner of a CV is the logged-in user (exercise 6).
+### /user and the skill changes are admin-only (exercise 7): run "npm run seed:cvs"
+### once (it creates the admin) and the "loginAdmin" request at the top.
 ### "Create user 1" answers 409 if sami already exists: that's fine.
 
 ### Create user 1
 POST {{baseUrl}}/user
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
 Content-Type: application/json
 
 { "username": "sami", "email": "sami@mail.com", "password": "secret" }
 
 ### Create user 2
 POST {{baseUrl}}/user
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
 Content-Type: application/json
 
 { "username": "lina", "email": "lina@mail.com", "password": "secret" }
 
 ### 400: empty username, bad email, no password
 POST {{baseUrl}}/user
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
 Content-Type: application/json
 
 { "username": "", "email": "nope" }
 
 ### The password is never returned (select: false)
 GET {{baseUrl}}/user
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
 
 ### Create skills 1, 2 and 3
 POST {{baseUrl}}/skill
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
 Content-Type: application/json
 
 { "designation": "NestJS" }
 
 ###
 POST {{baseUrl}}/skill
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
 Content-Type: application/json
 
 { "designation": "Angular" }
 
 ###
 POST {{baseUrl}}/skill
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
 Content-Type: application/json
 
 { "designation": "Docker" }
@@ -529,3 +545,68 @@ Authorization: Bearer {{login.response.body.access_token}}
 ### 200: lina deletes her own CV
 DELETE {{baseUrl}}/cv/{{linaCv.response.body.id}}
 Authorization: Bearer {{loginLina.response.body.access_token}}
+
+### ================= TP2 Exercise 7: admin-only routes (RolesGuard) =================
+### Needs "login" (sami) and "loginAdmin" (run "npm run seed:cvs" once for the admin).
+
+### 200: anyone can read the skills
+GET {{baseUrl}}/skill
+
+### 401: creating a skill needs a token
+POST {{baseUrl}}/skill
+Content-Type: application/json
+
+{ "designation": "Rust" }
+
+### 403: sami is logged in but not admin
+POST {{baseUrl}}/skill
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{ "designation": "Rust" }
+
+### 201: the admin can
+POST {{baseUrl}}/skill
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{ "designation": "Rust" }
+
+### 401: the user list needs a token
+GET {{baseUrl}}/user
+
+### 403: sami can't see the users
+GET {{baseUrl}}/user
+Authorization: Bearer {{login.response.body.access_token}}
+
+### 200: the admin can (no passwords in the answer)
+GET {{baseUrl}}/user
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+### Sami's id, for the next requests
+# @name samiMe
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{login.response.body.access_token}}
+
+### The admin makes sami an admin...
+PATCH {{baseUrl}}/user/{{samiMe.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{ "role": "admin" }
+
+### ...and sami's SAME token now opens the user list: the role is read from the
+### database on each request (JwtStrategy.validate), not from the token
+GET {{baseUrl}}/user
+Authorization: Bearer {{login.response.body.access_token}}
+
+### Back to a normal user
+PATCH {{baseUrl}}/user/{{samiMe.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.access_token}}
+
+{ "role": "user" }
+
+### 403 again
+GET {{baseUrl}}/user
+Authorization: Bearer {{login.response.body.access_token}}
