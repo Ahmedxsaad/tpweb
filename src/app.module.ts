@@ -8,6 +8,7 @@ import { TodoModule } from './todo/todo.module.js';
 import { UserModule } from './user/user.module.js';
 import { SkillModule } from './skill/skill.module.js';
 import { CvModule } from './cv/cv.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { CvModule } from './cv/cv.module.js';
     UserModule,
     SkillModule,
     CvModule,
+    AuthModule,
   ],
 })
 export class AppModule {}

@@ -8,7 +8,6 @@ import {
   randJobTitle,
   randLastName,
   randNumber,
-  randPassword,
   randSkill,
   randUserName,
 } from '@ngneat/falso';
@@ -19,6 +18,8 @@ import { SkillService } from '../skill/skill.service.js';
 import { UserEntity } from '../user/entities/user.entity.js';
 import { UserService } from '../user/user.service.js';
 
+// Every seeded user gets this password, so you can log in as any of them.
+const SEED_PASSWORD = 'secret123';
 const USER_COUNT = 5;
 const SKILL_COUNT = 10;
 const CV_COUNT = 20;
@@ -37,7 +38,7 @@ async function bootstrap() {
     const user = await userService.create({
       username: randUserName(),
       email: randEmail(),
-      password: randPassword(),
+      password: SEED_PASSWORD, // UserService.create hashes it
     });
     users.push(user);
   }
@@ -63,6 +64,9 @@ async function bootstrap() {
 
   console.log(
     `Seed done: ${users.length} users, ${skills.length} skills, ${CV_COUNT} CVs`,
+  );
+  console.log(
+    `Users (password "${SEED_PASSWORD}"): ${users.map((user) => user.username).join(', ')}`,
   );
   await app.close(); // closes the database connection so the script can end
 }

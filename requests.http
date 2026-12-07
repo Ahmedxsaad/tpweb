@@ -146,6 +146,8 @@ auth-user: {{tokenUser1}}
 
 
 ### ================= TP2 Exercise 1: auth middleware =================
+### On the auth branch (exercise 4) the middleware is disabled: the GETs work
+### without a token and adding/changing a todo answers 401 until the JWT (exercise 5).
 ### Run the requests in order on an empty database (delete todo.sqlite first).
 
 ### 401: no auth-user header
@@ -330,3 +332,60 @@ DELETE {{baseUrl}}/cv/2
 
 ###
 GET {{baseUrl}}/cv/2
+
+### ================= TP2 Exercise 4: register and login =================
+### Run in order on an empty database (stop the server, delete todo.sqlite, restart).
+
+### Register: 201, the answer has role "user" and no password
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "sami", "email": "sami@mail.com", "password": "secret123" }
+
+### 409: username already used
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "sami", "email": "other@mail.com", "password": "secret123" }
+
+### 409: email already used
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "other", "email": "sami@mail.com", "password": "secret123" }
+
+### 400: you can't choose your role when you register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "hacker", "email": "hacker@mail.com", "password": "secret123", "role": "admin" }
+
+### 400: empty username, bad email, password too short
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "", "email": "nope", "password": "123" }
+
+### Login: 200 with the user (exercise 5 will return a JWT instead)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "sami", "password": "secret123" }
+
+### 401: wrong password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "sami", "password": "wrong-password" }
+
+### 401: unknown user (same message: we don't reveal which usernames exist)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "ghost", "password": "secret123" }
+
+### 400: missing fields
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{}
