@@ -1,14 +1,8 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, FindOptionsWhere } from 'typeorm';
-import {
-  AUTH_MESSAGES,
-  notFoundMessage,
-} from '../common/validation/validation-messages.js';
+import { notFoundMessage } from '../common/validation/validation-messages.js';
+import { assertOwner } from '../common/utils/assert-owner.js';
 import { TodoEntity } from './entities/todo.entity.js';
 import { StatusEnum } from './enums/status.enum.js';
 import { AddTodoDto } from './dto/add-todo.dto.js';
@@ -118,9 +112,7 @@ export class TodoService {
     if (!todo) {
       throw new NotFoundException(notFoundMessage(id));
     }
-    if (todo.userId !== userId) {
-      throw new ForbiddenException(AUTH_MESSAGES.notOwner);
-    }
+    assertOwner(todo.userId, userId); // 403 if someone else's
 
     return todo;
   }

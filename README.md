@@ -48,7 +48,8 @@ npm run test:e2e   # end-to-end tests (in-memory database)
 | ------ | ----------------- | ----------------------------------------- |
 | GET    | `/injection-demo` | Returns a uuid from the injected provider |
 | *      | `/todo/...`       | Todo API (needs the token)                |
-| *      | `/user`, `/skill`, `/cv` | CRUD                               |
+| *      | `/user`, `/skill` | CRUD                                      |
+| *      | `/cv`             | Own CVs only, owner = logged-in user (token) |
 | POST   | `/auth/register`  | Create an account (role `user`)           |
 | POST   | `/auth/login`     | Returns `{ access_token }` (a JWT)        |
 | GET    | `/auth/me`        | The logged-in user (needs the token)      |

@@ -20,7 +20,7 @@ export const notFoundMessage = (id: number) =>
 
 export const AUTH_MESSAGES = {
   cannotAccess: 'Vous ne pouvez pas accéder à cette ressource',
-  notOwner: 'Seul le créateur de cet élément peut le modifier ou le supprimer',
+  notOwner: 'Cet élément appartient à un autre utilisateur',
   alreadyTaken: "Ce nom d'utilisateur ou cet email est déjà utilisé",
   badCredentials: "Nom d'utilisateur ou mot de passe incorrect",
 };

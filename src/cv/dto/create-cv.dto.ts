@@ -30,10 +30,6 @@ export class CreateCvDto {
   @IsString({ message: VALIDATION_MESSAGES.isString })
   path?: string;
 
-  // The owner of the CV (an existing user's id)
-  @IsInt({ message: VALIDATION_MESSAGES.isInt })
-  userId: number;
-
   // The CV's skills, by id: [1, 3]
   @IsOptional()
   @IsArray({ message: VALIDATION_MESSAGES.isArray })

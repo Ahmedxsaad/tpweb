@@ -232,7 +232,9 @@ auth-user: {{tokenUser1}}
 
 ### ================= TP2 Exercise 2: User, Skill and Cv =================
 ### Run in order on an empty database (stop the server, delete todo.sqlite, restart).
-### These routes are not protected yet (that comes in exercises 6 and 7).
+### auth branch: the /cv requests send sami's token (run "login" at the top first) and
+### no userId anymore: the owner of a CV is the logged-in user (exercise 6).
+### "Create user 1" answers 409 if sami already exists: that's fine.
 
 ### Create user 1
 POST {{baseUrl}}/user
@@ -273,8 +275,9 @@ Content-Type: application/json
 
 { "designation": "Docker" }
 
-### CV 1, owned by user 1, with skills 1 and 2
+### CV 1, owned by sami (from the token), with skills 1 and 2
 POST {{baseUrl}}/cv
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 {
@@ -283,12 +286,12 @@ Content-Type: application/json
   "age": 24,
   "cin": "01234567",
   "job": "Developer",
-  "userId": 1,
   "skillIds": [1, 2]
 }
 
-### CV 2, owned by user 2, no skills, with a picture path
+### CV 2, owned by sami too, no skills, with a picture path
 POST {{baseUrl}}/cv
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 {
@@ -297,57 +300,59 @@ Content-Type: application/json
   "age": 30,
   "cin": "87654321",
   "job": "Designer",
-  "path": "images/lina.png",
-  "userId": 2
+  "path": "images/lina.png"
 }
-
-### 404: user 99 doesn't exist
-POST {{baseUrl}}/cv
-Content-Type: application/json
-
-{ "name": "X", "firstname": "Y", "age": 20, "cin": "11111111", "job": "Dev", "userId": 99 }
 
 ### 404: skill 99 doesn't exist
 POST {{baseUrl}}/cv
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
-{ "name": "X", "firstname": "Y", "age": 20, "cin": "11111111", "job": "Dev", "userId": 1, "skillIds": [1, 99] }
+{ "name": "X", "firstname": "Y", "age": 20, "cin": "11111111", "job": "Dev", "skillIds": [1, 99] }
 
 ### 400: every rule broken at once
 POST {{baseUrl}}/cv
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
-{ "name": "", "age": -3, "cin": "12ab", "job": "Dev", "userId": "one", "skillIds": "1" }
+{ "name": "", "age": -3, "cin": "12ab", "job": "Dev", "skillIds": "1" }
 
 ### All CVs, each with its user and skills (eager relations)
 GET {{baseUrl}}/cv
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### One CV
 GET {{baseUrl}}/cv/1
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Change the job and replace the skills by [3]
 PATCH {{baseUrl}}/cv/1
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "job": "Tech lead", "skillIds": [3] }
 
-### 400: the owner can't be changed by an update
+### 400: the owner can't be chosen (userId is not an allowed field)
 PATCH {{baseUrl}}/cv/1
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "userId": 2 }
 
 ### 400: a field can be left out, but not set to null
 PATCH {{baseUrl}}/cv/1
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": null }
 
 ### Soft delete CV 2, then reading it answers 404
 DELETE {{baseUrl}}/cv/2
+Authorization: Bearer {{login.response.body.access_token}}
 
 ###
 GET {{baseUrl}}/cv/2
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### ================= TP2 Exercise 4: register and login =================
 ### Run in order on an empty database (stop the server, delete todo.sqlite, restart).
@@ -461,3 +466,66 @@ Authorization: Bearer {{login.response.body.access_token}}
 ### 401: the todo routes don't accept the exercise 1 header anymore
 GET {{baseUrl}}/todo
 auth-user: {{tokenUser1}}
+
+### ================= TP2 Exercise 6: CV owner and protected routes =================
+### Needs "login" (top of the file, sami) and "loginLina" (exercise 5 section).
+
+### 401: the CV routes need a token
+GET {{baseUrl}}/cv
+
+### Sami creates a CV: the owner is sami, taken from the token
+# @name samiCv
+POST {{baseUrl}}/cv
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{ "name": "Ben Ali", "firstname": "Sami", "age": 24, "cin": "01234567", "job": "Developer" }
+
+### Lina creates a CV
+# @name linaCv
+POST {{baseUrl}}/cv
+Content-Type: application/json
+Authorization: Bearer {{loginLina.response.body.access_token}}
+
+{ "name": "Trabelsi", "firstname": "Lina", "age": 30, "cin": "87654321", "job": "Designer" }
+
+### Sami sees only his CVs
+GET {{baseUrl}}/cv
+Authorization: Bearer {{login.response.body.access_token}}
+
+### Lina sees only hers
+GET {{baseUrl}}/cv
+Authorization: Bearer {{loginLina.response.body.access_token}}
+
+### 403: sami can't read lina's CV
+GET {{baseUrl}}/cv/{{linaCv.response.body.id}}
+Authorization: Bearer {{login.response.body.access_token}}
+
+### 403: sami can't change lina's CV
+PATCH {{baseUrl}}/cv/{{linaCv.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{ "job": "Hacked" }
+
+### 403: sami can't delete lina's CV
+DELETE {{baseUrl}}/cv/{{linaCv.response.body.id}}
+Authorization: Bearer {{login.response.body.access_token}}
+
+### 400: you can't create a CV for someone else
+POST {{baseUrl}}/cv
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{ "name": "X", "firstname": "Y", "age": 20, "cin": "11111111", "job": "Dev", "userId": 2 }
+
+### 200: sami changes his own CV
+PATCH {{baseUrl}}/cv/{{samiCv.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{ "job": "Tech lead" }
+
+### 200: lina deletes her own CV
+DELETE {{baseUrl}}/cv/{{linaCv.response.body.id}}
+Authorization: Bearer {{loginLina.response.body.access_token}}

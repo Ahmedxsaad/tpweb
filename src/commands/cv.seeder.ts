@@ -50,16 +50,18 @@ async function bootstrap() {
   }
 
   for (let i = 0; i < CV_COUNT; i++) {
-    await cvService.create({
-      name: randLastName(),
-      firstname: randFirstName(),
-      age: randNumber({ min: 18, max: 65 }),
-      cin: String(randNumber({ min: 0, max: 99999999 })).padStart(8, '0'),
-      job: randJobTitle(),
-      path: randAvatar(),
-      userId: rand(users).id, // a random owner
-      skillIds: skills.filter(() => randBoolean()).map((skill) => skill.id), // a random subset
-    });
+    await cvService.createForUser(
+      {
+        name: randLastName(),
+        firstname: randFirstName(),
+        age: randNumber({ min: 18, max: 65 }),
+        cin: String(randNumber({ min: 0, max: 99999999 })).padStart(8, '0'),
+        job: randJobTitle(),
+        path: randAvatar(),
+        skillIds: skills.filter(() => randBoolean()).map((skill) => skill.id), // a random subset
+      },
+      rand(users), // a random owner
+    );
   }
 
   console.log(
