@@ -21,7 +21,8 @@ The SQLite database file (`todo.sqlite` by default) is created on first start.
 On `master`, every `/todo` route needs an `auth-user` header holding a JWT
 signed with `JWT_SECRET` whose payload has a numeric `userId` (ready-made tokens
 at the top of `requests.http`). On the `auth` branch that middleware is
-disabled and real accounts are used (`/auth/register`, `/auth/login`).
+disabled: log in with `POST /auth/login` and send the returned token as
+`Authorization: Bearer <access_token>` (valid 1 hour).
 
 ## Fake data (seed)
 
@@ -46,7 +47,8 @@ npm run test:e2e   # end-to-end tests (in-memory database)
 | Method | Path              | Description                               |
 | ------ | ----------------- | ----------------------------------------- |
 | GET    | `/injection-demo` | Returns a uuid from the injected provider |
-| *      | `/todo/...`       | Todo API                                  |
+| *      | `/todo/...`       | Todo API (needs the token)                |
 | *      | `/user`, `/skill`, `/cv` | CRUD                               |
 | POST   | `/auth/register`  | Create an account (role `user`)           |
-| POST   | `/auth/login`     | Check username + password                 |
+| POST   | `/auth/login`     | Returns `{ access_token }` (a JWT)        |
+| GET    | `/auth/me`        | The logged-in user (needs the token)      |

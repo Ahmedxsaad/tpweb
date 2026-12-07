@@ -1,6 +1,6 @@
 @baseUrl = http://localhost:3000
 
-# TP2 Exercise 1: every /todo route needs an "auth-user" header with a JWT.
+# TP2 Exercise 1 (master branch only): every /todo route needs an "auth-user" header with a JWT.
 # Tokens signed with JWT_SECRET=dev-secret-change-me (paste one in jwt.io to read it).
 # payload {"userId": 1}
 @tokenUser1 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjF9.wGMtdQQQuFBD-ndx6JenCt9pBY85SDjg3Ah9lqytPaI
@@ -11,54 +11,70 @@
 # payload {"userId": 1} but signed with another secret
 @tokenBadSecret = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjF9.b8kIPB7Cwo-qtqcw8MimOe3MwWEEM8UPMl4O0bRRZRI
 
+# auth branch: the todo routes need "Authorization: Bearer <token>".
+# Run these two requests first: the requests below reuse the token of "login".
+
+### Create the account used below (a 409 means it already exists: that's fine)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "sami", "email": "sami@mail.com", "password": "secret123" }
+
+### Log in as sami; its access_token is reused as {{login.response.body.access_token}}
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "sami", "password": "secret123" }
+
 ### P3 validation: each request below must answer 400 with the messages from
 ### common/validation/validation-messages.ts. They need P4's POST and PATCH routes.
 
 ### Empty name
 POST {{baseUrl}}/todo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "", "description": "Acheter du pain et du lait" }
 
 ### Name too short (2 characters)
 POST {{baseUrl}}/todo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "ab", "description": "Acheter du pain et du lait" }
 
 ### Name too long (11 characters)
 POST {{baseUrl}}/todo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "abcdefghijk", "description": "Acheter du pain et du lait" }
 
 ### Description too short
 POST {{baseUrl}}/todo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "court" }
 
 ### Extra field rejected by forbidNonWhitelisted
 POST {{baseUrl}}/todo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "Acheter du pain et du lait", "id": 99 }
 
 ### Unknown status
 PATCH {{baseUrl}}/todo/1
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "status": "archived" }
 
 ### Null name is rejected, not treated as omitted
 PATCH {{baseUrl}}/todo/1
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": null }
@@ -67,33 +83,33 @@ Content-Type: application/json
 
 ### Exercise 7, version 2: repository.create(dto) builds the entity, save() inserts it
 POST {{baseUrl}}/todo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "Courses", "description": "Acheter du pain et du lait" }
 
 ### Exercise 7, version 1: the entity is built by hand with new TodoEntity()
 POST {{baseUrl}}/todo/manual
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "Reviser", "description": "Reviser le cours de NestJS" }
 
 ### Exercise 13: an existing todo
 GET {{baseUrl}}/todo/1
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 13: unknown id, answers 404 with the shared message
 GET {{baseUrl}}/todo/999
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 13: not a number, ParseIntPipe answers 400 before the service runs
 GET {{baseUrl}}/todo/abc
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 8: partial update, only the status changes
 PATCH {{baseUrl}}/todo/1
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "status": "in_progress" }
@@ -101,7 +117,7 @@ Content-Type: application/json
 ### Exercise 8: run this right after the previous request. Only the name changes and
 ### the status set above survives, which is what merge() does.
 PATCH {{baseUrl}}/todo/1
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 Content-Type: application/json
 
 { "name": "Marche" }
@@ -114,40 +130,40 @@ Content-Type: application/json
 ### ---------- Search and Pagination ----------------Exercise
 ### Exercise 12/14/15: no parameter, first page with the default limit
 GET {{baseUrl}}/todo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 14: text only, name OR description contains "pain"
 GET {{baseUrl}}/todo?search=pain
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 14: status only
 GET {{baseUrl}}/todo?status=pending
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 14: both criteria
 GET {{baseUrl}}/todo?search=pain&status=pending
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 15: page 2, two todos per page
 GET {{baseUrl}}/todo?page=2&limit=2
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 15: page 0, answers 400
 GET {{baseUrl}}/todo?page=0
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 15: limit above the maximum, answers 400
 GET {{baseUrl}}/todo?limit=500
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 ### Exercise 14: unknown status, answers 400
 GET {{baseUrl}}/todo?status=foo
-auth-user: {{tokenUser1}}
+Authorization: Bearer {{login.response.body.access_token}}
 
 
 ### ================= TP2 Exercise 1: auth middleware =================
-### On the auth branch (exercise 4) the middleware is disabled: the GETs work
-### without a token and adding/changing a todo answers 401 until the JWT (exercise 5).
+### master branch only. On the auth branch the middleware is disabled and these
+### requests answer 401: the todo routes need a Bearer token instead (exercise 5).
 ### Run the requests in order on an empty database (delete todo.sqlite first).
 
 ### 401: no auth-user header
@@ -335,6 +351,7 @@ GET {{baseUrl}}/cv/2
 
 ### ================= TP2 Exercise 4: register and login =================
 ### Run in order on an empty database (stop the server, delete todo.sqlite, restart).
+### (If you ran the two requests at the top first, the first one answers 409.)
 
 ### Register: 201, the answer has role "user" and no password
 POST {{baseUrl}}/auth/register
@@ -366,7 +383,7 @@ Content-Type: application/json
 
 { "username": "", "email": "nope", "password": "123" }
 
-### Login: 200 with the user (exercise 5 will return a JWT instead)
+### Login: 200 with { "access_token": "..." } (exercise 5)
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
@@ -389,3 +406,58 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {}
+
+### ================= TP2 Exercise 5: Passport and JWT =================
+### Needs the "login" request at the top of the file (user sami).
+
+### 401: no token
+GET {{baseUrl}}/auth/me
+
+### 401: not a valid JWT
+GET {{baseUrl}}/auth/me
+Authorization: Bearer hello
+
+### 200: the user the token belongs to.
+### To check the token on https://jwt.io: copy access_token from the "login" answer,
+### paste it, and type dev-secret-change-me as the secret: "Signature Verified".
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{login.response.body.access_token}}
+
+### A second account, to test ownership
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{ "username": "lina", "email": "lina@mail.com", "password": "secret123" }
+
+###
+# @name loginLina
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "username": "lina", "password": "secret123" }
+
+### Sami creates a todo: the answer has sami's userId
+# @name samiTodo
+POST {{baseUrl}}/todo
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{ "name": "Courses", "description": "Acheter du pain et du lait" }
+
+### 403: lina can't change sami's todo
+PATCH {{baseUrl}}/todo/{{samiTodo.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{loginLina.response.body.access_token}}
+
+{ "status": "done" }
+
+### 200: sami can
+PATCH {{baseUrl}}/todo/{{samiTodo.response.body.id}}
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.access_token}}
+
+{ "status": "done" }
+
+### 401: the todo routes don't accept the exercise 1 header anymore
+GET {{baseUrl}}/todo
+auth-user: {{tokenUser1}}

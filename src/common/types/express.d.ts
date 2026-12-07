@@ -1,5 +1,5 @@
 // Tells TypeScript that an Express request can now carry a userId
-// (the AuthMiddleware puts it there, the @UserId() decorator reads it).
+// (the exercise 1 AuthMiddleware puts it there; unused on the auth branch).
 declare global {
   namespace Express {
     interface Request {

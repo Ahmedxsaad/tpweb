@@ -1,7 +1,18 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { UserEntity } from '../user/entities/user.entity.js';
 import { AuthService } from './auth.service.js';
+import { CurrentUser } from './decorators/current-user.decorator.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
 @Controller('auth')
 export class AuthController {
@@ -16,5 +27,12 @@ export class AuthController {
   @HttpCode(HttpStatus.OK) // 200, not 201: logging in creates nothing
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);
+  }
+
+  // Who am I? Shows the user the token belongs to (needs a valid token).
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  me(@CurrentUser() user: UserEntity) {
+    return user;
   }
 }
