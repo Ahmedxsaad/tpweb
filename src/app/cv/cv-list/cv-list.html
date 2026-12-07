@@ -1,0 +1,3 @@
+@for (cv of cvs(); track cv.id) {
+  <app-cv-item [cv]="cv" [odd]="$odd" (selected)="selected.emit($event)" />
+}

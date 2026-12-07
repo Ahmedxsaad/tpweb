@@ -1,0 +1,19 @@
+<div class="card p-3 mb-4">
+  <h2 class="h5">Exercise 1: change the color of a div</h2>
+
+  <div class="color-box mb-3" [style.backgroundColor]="color()"></div>
+
+  <p>Current color: <strong>{{ color() }}</strong></p>
+
+  <input
+    #colorInput
+    type="text"
+    class="form-control mb-2"
+    placeholder="Type a color, for example red, blue or #ff8800"
+    (input)="changeColor(colorInput.value)"
+  />
+
+  <button type="button" class="btn btn-secondary align-self-start" (click)="reset(colorInput)">
+    Back to the default color
+  </button>
+</div>

@@ -1,0 +1,18 @@
+@if (embauchees().length > 0) {
+  <h3 class="h6 mt-4">
+    Hired CVs:
+    <span [class.text-danger]="embauchees().length > budget">
+      {{ embauchees().length }} (budget: {{ budget }})
+    </span>
+  </h3>
+
+  <ul class="list-group">
+    @for (cv of embauchees(); track cv.id) {
+      <li class="list-group-item d-flex align-items-center gap-3">
+        <img [src]="cv.path || defaultImage" alt="" class="rounded-circle" width="40" height="40" />
+        <span>{{ cv.firstname }} {{ cv.name }}</span>
+        <span class="text-muted ms-auto">{{ cv.job }}</span>
+      </li>
+    }
+  </ul>
+}

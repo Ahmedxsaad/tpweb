@@ -1,0 +1,11 @@
+<div class="card p-3 mb-4">
+  <h2 class="h5">Exercise 8: Week todo</h2>
+
+  <div class="row row-cols-1 row-cols-md-5 g-3">
+    @for (day of days; track day) {
+      <div class="col">
+        <app-day-todo [day]="day" />
+      </div>
+    }
+  </div>
+</div>

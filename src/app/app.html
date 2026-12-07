@@ -1,0 +1,31 @@
+<div class="container py-4">
+  <h1>TP1 Angular</h1>
+  <p class="text-muted">RT4 2026-2027</p>
+
+  <app-color />
+  <app-ttc />
+  <app-cv-tech />
+  <app-mini-word />
+
+  <div class="card p-3 mb-4">
+    <h2 class="h5">Exercise 6: rainbow directive</h2>
+
+    <label for="rainbow-input" class="form-label">Type here: every letter changes the color</label>
+    <input id="rainbow-input" type="text" class="form-control mb-3" appRainbow />
+
+    <label for="rainbow-textarea" class="form-label">
+      This textarea also has <code>appRainbow</code>, but nothing happens: the directive only works on
+      <code>&lt;input&gt;</code>
+    </label>
+    <textarea id="rainbow-textarea" class="form-control" rows="2" appRainbow></textarea>
+  </div>
+
+  <div class="card p-3 mb-4">
+    <h2 class="h5">Exercise 7: Todo list (model + service + component)</h2>
+    <app-todo-list />
+  </div>
+
+  <app-week-todo />
+</div>
+
+<app-toast />

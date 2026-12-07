@@ -1,0 +1,19 @@
+<div class="card p-3 mb-4">
+  <h2 class="h5">Exercises 3, 5 and 9: CvTech (CVs, details and hiring)</h2>
+
+  <div class="row g-3">
+    <div class="col-md-5">
+      <app-cv-list [cvs]="cvs()" (selected)="selectedCv.set($event)" />
+    </div>
+
+    <div class="col-md-7">
+      @if (selectedCv(); as cv) {
+        <app-cv-detail [cv]="cv" />
+      } @else {
+        <p class="text-muted">Click on a CV to see its details.</p>
+      }
+    </div>
+  </div>
+
+  <app-embauche-list />
+</div>

@@ -1,0 +1,36 @@
+<div class="card p-3 mb-4">
+  <h2 class="h5">Exercise 4: Mini Word</h2>
+
+  <p
+    class="border rounded p-3 mb-3"
+    [ngStyle]="{ color: color(), 'font-size.px': size(), 'font-family': font() }"
+  >
+    This is my paragraph. Change its color, its size and its font with the controls below.
+  </p>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label for="word-color" class="form-label">Text color</label>
+      <input
+        id="word-color"
+        type="color"
+        class="form-control form-control-color w-100"
+        [(ngModel)]="color"
+      />
+    </div>
+
+    <div class="col-md-4">
+      <label for="word-size" class="form-label">Text size (px)</label>
+      <input id="word-size" type="number" min="1" class="form-control" [(ngModel)]="size" />
+    </div>
+
+    <div class="col-md-4">
+      <label for="word-font" class="form-label">Font</label>
+      <select id="word-font" class="form-select" [(ngModel)]="font">
+        @for (choice of fonts; track choice.name) {
+          <option [value]="choice.family">{{ choice.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+</div>

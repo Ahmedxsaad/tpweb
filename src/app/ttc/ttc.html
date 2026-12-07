@@ -1,0 +1,36 @@
+<div class="card p-3 mb-4">
+  <h2 class="h5">Exercise 2: TTC calculator</h2>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <label for="price" class="form-label">Price without tax (HT)</label>
+      <input id="price" type="number" min="0" class="form-control" [(ngModel)]="price" />
+    </div>
+    <div class="col-md-4">
+      <label for="quantity" class="form-label">Quantity</label>
+      <input id="quantity" type="number" min="1" class="form-control" [(ngModel)]="quantity" />
+    </div>
+    <div class="col-md-4">
+      <label for="tva" class="form-label">Tax rate, TVA (%)</label>
+      <input id="tva" type="number" min="0" class="form-control" [(ngModel)]="tva" />
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="alert alert-info mb-0">
+        Unit price with tax (TTC): <strong>{{ unitPriceTtc() | currency }}</strong>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="alert alert-success mb-0">
+        Total price with tax (TTC): <strong>{{ totalTtc() | currency }}</strong>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="alert alert-danger mb-0">
+        Discount ({{ discountPercent() }}%): <strong>{{ discount() | currency }}</strong>
+      </div>
+    </div>
+  </div>
+</div>
