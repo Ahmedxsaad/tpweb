@@ -42,3 +42,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Course slides (teacher material, not part of the code)
+/TP 1 Ng RT4 2026 2027.pdf
